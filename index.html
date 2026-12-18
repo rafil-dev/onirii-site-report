@@ -129,7 +129,7 @@ function renderEditor(){
  $('photoEditor')?.remove();
  $('pages').before(editor);
  editor.querySelectorAll('[data-desc]').forEach(el=>el.addEventListener('input',e=>{state.photos[+e.target.dataset.desc].description=e.target.value;renderPages();}));
- editor.querySelectorAll('[data-remove]').forEach(el=>el.addEventListener('click',()=>{state.photos.splice(+el.target.dataset.remove,1);render();}));
+ editor.querySelectorAll('[data-remove]').forEach(el=>el.addEventListener('click',()=>{state.photos.splice(+el.dataset.remove,1);render();}));
 }
 function renderPages(){
  const pages=$('pages');pages.innerHTML='';
