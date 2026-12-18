@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site Inspection Photo Report</title>
+<style>
+:root{--navy:#17324d;--blue:#24577b;--line:#c7d2dc;--muted:#6b7785;--bg:#eef2f6;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:#17212b}
+.topbar{background:#10283e;color:#fff;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.2px}.brand small{display:block;font-weight:400;opacity:.75;margin-top:4px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+button,.filebtn{border:0;border-radius:7px;padding:10px 14px;font-weight:700;cursor:pointer;font-size:13px}
+.primary{background:#2e78aa;color:white}.light{background:#e9f0f5;color:#17324d}.danger{background:#fff0f0;color:#a52d2d}
+.wrap{max-width:1250px;margin:22px auto;padding:0 16px;display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px}
+.panel{background:#fff;border:1px solid #dce3e9;border-radius:12px;padding:18px;height:max-content;position:sticky;top:16px}
+h2{font-size:16px;margin:0 0 14px;color:var(--navy)}
+label{display:block;font-size:11px;font-weight:700;color:#526171;margin:12px 0 5px;text-transform:uppercase;letter-spacing:.35px}
+input[type=text],textarea,select{width:100%;border:1px solid #ccd6df;border-radius:6px;padding:10px;font:13px Arial;background:#fff;color:#1c2833}
+textarea{resize:vertical;min-height:54px}
+input:focus,textarea:focus{outline:2px solid #b9d8ed;border-color:#5794bd}
+.hint{font-size:11px;line-height:1.5;color:#71808e;margin-top:12px}
+.upload{display:block;border:1px dashed #8ca8bc;border-radius:8px;padding:13px;text-align:center;background:#f6fafc;color:#285875;font-size:12px;font-weight:700;cursor:pointer;margin-top:8px}
+.upload input{display:none}
+.photo-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.photo-item{border:1px solid #d3dde5;border-radius:9px;padding:10px;background:#fbfcfd;min-width:0}
+.photo-item img{width:100%;height:130px;object-fit:cover;border-radius:5px;background:#e8edf1;display:block}
+.photo-item .photo-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--navy);margin-bottom:8px}
+.photo-item textarea{min-height:48px;font-size:12px}
+.photo-item .remove{padding:5px 8px;font-size:11px}
+.preview-area{min-width:0}
+.preview-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;color:#5c6b79;font-size:12px}
+.pages{display:flex;flex-direction:column;gap:18px}
+.page{background:var(--paper);width:100%;aspect-ratio:297/210;min-height:590px;box-shadow:0 3px 14px #1c34401a;padding:3.5% 4%;display:flex;flex-direction:column;overflow:hidden}
+.report-heading{position:relative;display:block;width:100%;min-height:0;margin:0;padding:0;box-sizing:border-box}
+.report-logo{position:absolute;right:-4.4%;top:50%;transform:translateY(-50%);display:block;width:30mm;height:8.1mm;max-width:none;max-height:none;object-fit:contain;object-position:right center;background:#fff;padding:0;margin:0;border-radius:0}
+.report-title{display:block;width:calc(100% - 43mm);font-size:clamp(12px,1.1vw,14px);font-weight:400;color:#777;line-height:1.2;margin:0;min-width:0;white-space:nowrap;text-decoration:underline;text-decoration-thickness:.6px;text-underline-offset:2px;text-decoration-color:#888}
+.project-line,.meta div{font-size:clamp(12px,1.1vw,14px);line-height:1.25;color:#777;font-weight:400}
+.project-line{margin:0 0 2px}.project-line b{font-weight:400}
+.meta{display:flex;flex-direction:column;border:0;margin:0 0 7px;gap:3px}
+.meta div{padding:0;border:0}
+.meta div:last-child{border:0}
+.meta b,.project-line b{font-weight:400}
+.project-line,.meta div{text-decoration:underline;text-decoration-thickness:.6px;text-underline-offset:2px;text-decoration-color:#888}
+.page-photos{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr;gap:10px;flex:1;min-height:0}
+.report-photo{border:1px solid #b6c6d3;background:#fff;display:flex;flex-direction:column;min-height:0;padding:0;overflow:hidden}
+.report-photo img{width:100%;height:100%;min-height:0;flex:1;object-fit:cover;display:block;background:#fff}
+.empty{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#68798a;text-align:center}
+.empty strong{font-size:15px;letter-spacing:.4px}.empty em{font-size:10px;margin-top:6px}
+.caption{font-size:9px;color:#3d4852;text-align:left;padding:5px 8px;min-height:0;overflow-wrap:anywhere;flex-shrink:0}
+.report-photo:has(img:not([src=""])) {min-height:0}
+.page-footer{font-size:8px;color:#9aa3aa;text-align:right;margin-top:6px}
+@media(max-width:850px){.wrap{grid-template-columns:1fr}.panel{position:static}.page{min-height:450px}.photo-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{
+ @page{size:A4 landscape;margin:0}
+ #photoEditor{display:none!important}
+ body{background:#fff}
+ .topbar,.panel,.preview-title{display:none!important}
+ .wrap{display:block;margin:0;padding:0;max-width:none}
+ .preview-area{width:100%}
+ .pages{gap:0}
+ .page{width:297mm;height:210mm;min-height:0;aspect-ratio:auto;box-shadow:none;padding:10mm 12mm;page-break-after:always;break-after:page;break-inside:avoid;page-break-inside:avoid;overflow:hidden}
+ .page:last-child{page-break-after:auto;break-after:auto}
+ .report-heading{border:0;padding:0;min-height:0;margin:0 0 2px}
+ .report-logo{width:30mm;height:8.1mm;right:-10mm;top:50%}
+ .report-title{width:calc(100% - 43mm);font-size:10pt;line-height:1.2;color:#777;font-weight:400}
+ .project-line,.meta div{font-size:10pt;line-height:1.2;color:#777;font-weight:400}
+ .report-title{white-space:nowrap;text-decoration:underline;text-decoration-thickness:.6px;text-underline-offset:2px;text-decoration-color:#888}
+ .meta b,.project-line b{font-weight:400}
+ .caption{font-size:7pt}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="brand">SITE INSPECTION PHOTO REPORT<small>Engineering photo report builder · 2 photos per page</small></div>
+ <div class="actions">
+  <button class="light" id="resetBtn">Reset form</button>
+  <button class="primary" id="printBtn">Generate PDF / Print</button>
+ </div>
+</header>
+<main class="wrap">
+ <aside class="panel">
+  <h2>1. Report information</h2>
+  <label for="reportTitle">Report title</label><input id="reportTitle" type="text" value="SITE INSPECTION REPORT: SUPER SPRUCE ENERGY SDN BHD (ONIRII) – SITE PHOTOS">
+  <label for="project">Project / location</label><input id="project" type="text" value="STREET LIGHTING AT LOT 3 MORIB, BANTING">
+  <label for="installer">Installer company</label><input id="installer" type="text" value="Perniagaan Letrik Ben Sdn Bhd">
+  <label for="model">Luminaire model</label><input id="model" type="text" value="ONIRII MOONDANCE P80 LED SOLAR STREET LANTERN">
+  <label for="photos">2. Add site photos</label>
+  <label class="upload">＋ Choose images (you can select many)<input id="photos" type="file" accept="image/*" multiple></label>
+  <div class="actions" style="margin-top:10px">
+   <button class="light" id="addBtn">Add more photos</button>
+   <button class="danger" id="clearBtn">Remove all photos</button>
+  </div>
+  <p class="hint">Upload gambar dari komputer atau telefon. Setiap dua gambar akan disusun automatik dalam satu halaman A4 Landscape. Edit description pada setiap gambar; tiada resize manual diperlukan.</p>
+  <p class="hint"><b>Untuk simpan PDF:</b> tekan “Generate PDF / Print”, kemudian pilih “Save as PDF” pada pilihan printer browser.</p>
+ </aside>
+ <section class="preview-area">
+  <div class="preview-title"><span><b>Live report preview</b> · Images auto-fit in equal columns</span><span id="countLabel">0 photos · 1 page</span></div>
+  <div class="pages" id="pages"></div>
+ </section>
+</main>
+<script>
+const state={photos:[]};
+const $=id=>document.getElementById(id);
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function readFiles(files){
+ [...files].filter(f=>f.type.startsWith('image/')).forEach(file=>{
+  const reader=new FileReader();
+  reader.onload=e=>{state.photos.push({src:e.target.result,name:file.name,description:''});render();};
+  reader.readAsDataURL(file);
+ });
+}
+function renderEditor(){
+ const old=$('photoEditor'); if(old) old.remove();
+ const editor=document.createElement('div'); editor.id='photoEditor';
+ if(!state.photos.length){editor.innerHTML='<p class="hint">Belum ada gambar. Pilih gambar untuk mula membina report.</p>';}
+ else{
+  const grid=document.createElement('div');grid.className='photo-list';
+  state.photos.forEach((p,i)=>{
+   const item=document.createElement('div');item.className='photo-item';
+   item.innerHTML='<div class="photo-head"><span>PHOTO '+(i+1)+'</span><button class="danger remove" data-remove="'+i+'">Remove</button></div><img src="'+p.src+'" alt="Photo '+(i+1)+'"><label>Description</label><textarea data-desc="'+i+'" placeholder="Enter photo description...">'+escapeHtml(p.description)+'</textarea>';
+   grid.appendChild(item);
+  });
+  editor.appendChild(grid);
+ }
+ $('countLabel').textContent=state.photos.length+' photos · '+Math.max(1,Math.ceil(state.photos.length/2))+' page'+(Math.ceil(state.photos.length/2)===1?'':'s');
+ $('photoEditor')?.remove();
+ $('pages').before(editor);
+ editor.querySelectorAll('[data-desc]').forEach(el=>el.addEventListener('input',e=>{state.photos[+e.target.dataset.desc].description=e.target.value;renderPages();}));
+ editor.querySelectorAll('[data-remove]').forEach(el=>el.addEventListener('click',()=>{state.photos.splice(+el.target.dataset.remove,1);render();}));
+}
+function renderPages(){
+ const pages=$('pages');pages.innerHTML='';
+ const title=escapeHtml($('reportTitle').value),project=escapeHtml($('project').value),installer=escapeHtml($('installer').value),model=escapeHtml($('model').value);
+ const n=Math.max(1,Math.ceil(state.photos.length/2));
+ for(let page=0;page<n;page++){
+  const el=document.createElement('article');el.className='page';
+  el.innerHTML='<div class="report-heading"><div class="report-title">'+title+'</div><img class="report-logo" src="data:image/png;base64,'+logo+'" alt="ONIRII logo"></div>'+
+   '<div class="project-line"><b>PROJECT / LOCATION:</b> '+project+'</div>'+
+   '<div class="meta"><div><b>INSTALLER COMPANY:</b> '+installer+'</div><div><b>LUMINAIRE MODEL:</b> '+model+'</div></div>'+
+   '<div class="page-photos"></div><div class="page-footer">SITE INSPECTION PHOTO REPORT &nbsp; | &nbsp; Page '+(page+1)+'</div>';
+  const slots=el.querySelector('.page-photos');
+  for(let j=0;j<2;j++){
+   const idx=page*2+j,p=state.photos[idx],slot=document.createElement('div');slot.className='report-photo';
+   if(p){slot.innerHTML='<img src="'+p.src+'" alt="Site inspection photo">'+(p.description?'<div class="caption">'+escapeHtml(p.description)+'</div>':'');}
+   else{slot.innerHTML='<div class="empty"><strong>INSERT PHOTO</strong><em>Upload image using the form</em></div>';}
+   slots.appendChild(slot);
+  }
+  pages.appendChild(el);
+ }
+}
+function render(){renderEditor();renderPages();}
+$('photos').addEventListener('change',e=>{readFiles(e.target.files);e.target.value='';});
+$('addBtn').addEventListener('click',()=> $('photos').click());
+['reportTitle','project','installer','model'].forEach(id=>$(id).addEventListener('input',renderPages));
+$('clearBtn').addEventListener('click',()=>{state.photos=[];render();});
+$('resetBtn').addEventListener('click',()=>{if(!confirm('Reset all report fields and photos?'))return;
+ $('reportTitle').value='SITE INSPECTION REPORT: SUPER SPRUCE ENERGY SDN BHD (ONIRII) – SITE PHOTOS';
+ $('project').value='STREET LIGHTING AT LOT 3 MORIB, BANTING';$('installer').value='Perniagaan Letrik Ben Sdn Bhd';$('model').value='ONIRII MOONDANCE P80 LED SOLAR STREET LANTERN';state.photos=[];render();});
+$('printBtn').addEventListener('click',()=>window.print());
+render();
+</script>
+</body>
+</html>
